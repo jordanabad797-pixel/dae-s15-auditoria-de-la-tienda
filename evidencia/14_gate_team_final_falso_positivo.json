@@ -1,0 +1,22 @@
+{
+  "source": "team",
+  "tests": {
+    "total": 47,
+    "passed": 46,
+    "failed": 1,
+    "failing": [
+      "shop.tests.test_audit.AuditOfActiveSourceTests.test_static_audit_is_clean"
+    ]
+  },
+  "findings": [
+    {
+      "code": "XSS",
+      "severity": "ALTO",
+      "where": "shop/team/reviews.py:5",
+      "message": "filtro safe sobre un dato"
+    }
+  ],
+  "verdict": "rechazar",
+  "exit_code": 1,
+  "reason": ""
+}

@@ -1,0 +1,5 @@
+
+Auditoría de la tienda — código de: team
+[ALTO ] XSS        shop/team/reviews.py:5             filtro safe sobre un dato
+
+1 hallazgo(s), 1 de severidad ALTA.
