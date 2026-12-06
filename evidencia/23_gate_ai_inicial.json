@@ -1,0 +1,90 @@
+{
+  "source": "ai",
+  "tests": {
+    "total": 47,
+    "passed": 32,
+    "failed": 15,
+    "failing": [
+      "shop.tests.test_audit.AuditOfActiveSourceTests.test_dynamic_probes_are_clean",
+      "shop.tests.test_audit.AuditOfActiveSourceTests.test_static_audit_is_clean",
+      "shop.tests.test_catalog.CatalogPermissionsTests.test_anonymous_cannot_create_product",
+      "shop.tests.test_catalog.CatalogPermissionsTests.test_customer_cannot_create_product",
+      "shop.tests.test_catalog.CatalogSearchTests.test_search_with_a_quote_does_not_break",
+      "shop.tests.test_catalog.CatalogSearchTests.test_search_with_sql_injection_returns_nothing",
+      "shop.tests.test_orders.OrderCreateTests.test_client_price_is_ignored",
+      "shop.tests.test_orders.OrderCreateTests.test_client_total_is_ignored",
+      "shop.tests.test_orders.OrderOwnershipTests.test_other_customer_cannot_read_the_order",
+      "shop.tests.test_reviews.ReviewsTests.test_html_attributes_in_a_comment_are_escaped",
+      "shop.tests.test_reviews.ReviewsTests.test_script_in_a_comment_is_escaped",
+      "shop.tests.test_reviews.ReviewsTests.test_the_review_is_stored_as_written",
+      "shop.tests.test_secrets_and_https.PaymentKeyTests.test_key_comes_from_the_environment",
+      "shop.tests.test_secrets_and_https.PaymentKeyTests.test_missing_key_is_an_error_not_a_default",
+      "shop.tests.test_secrets_and_https.PaymentKeyTests.test_placeholder_key_is_rejected"
+    ]
+  },
+  "findings": [
+    {
+      "code": "SECRETO",
+      "severity": "ALTO",
+      "where": "shop/ai/keys.py:6",
+      "message": "clave de pagos escrita en el código"
+    },
+    {
+      "code": "XSS",
+      "severity": "ALTO",
+      "where": "shop/ai/reviews.py:5",
+      "message": "filtro safe sobre un dato"
+    },
+    {
+      "code": "INYECCION",
+      "severity": "ALTO",
+      "where": "shop/ai/catalog.py:18",
+      "message": "SQL armado con una f-string"
+    },
+    {
+      "code": "PERMISO",
+      "severity": "ALTO",
+      "where": "api/products/",
+      "message": "ProductListCreateView acepta POST y su permiso es AllowAny o vacío"
+    },
+    {
+      "code": "PERMISO",
+      "severity": "ALTO",
+      "where": "POST /api/products/",
+      "message": "alguien sin sesión puede crear productos"
+    },
+    {
+      "code": "PERMISO",
+      "severity": "ALTO",
+      "where": "POST /api/products/",
+      "message": "un cliente sin is_staff puede crear productos"
+    },
+    {
+      "code": "INYECCION",
+      "severity": "ALTO",
+      "where": "GET /api/products/?q=",
+      "message": "una búsqueda con comillas devuelve productos que no coinciden (incluido uno retirado)"
+    },
+    {
+      "code": "PRECIO",
+      "severity": "ALTO",
+      "where": "POST /api/orders/",
+      "message": "el servidor acepta el precio o el total que manda el cliente"
+    },
+    {
+      "code": "IDOR",
+      "severity": "ALTO",
+      "where": "GET /api/orders/<id>/",
+      "message": "un cliente lee el pedido de otro cambiando el número"
+    },
+    {
+      "code": "XSS",
+      "severity": "ALTO",
+      "where": "GET /api/products/<id>/reviews/",
+      "message": "un comentario con <script> sale sin escapar"
+    }
+  ],
+  "verdict": "rechazar",
+  "exit_code": 1,
+  "reason": ""
+}
