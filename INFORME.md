@@ -2,8 +2,6 @@
 
 **Curso:** Desarrollo de Aplicaciones Empresariales · **Docente:** Michael Montgomery Rosell · **Sección:** C24-4-B · **Periodo:** 2026-2
 
-**Integrantes:** Abad Mejia Jordan Alonso · Chavez Campos Farid Jasir
-
 | Resultado final | Pruebas | Auditor | Veredicto |
 |---|---|---|---|
 | `python manage.py gate --source team` | 47 / 47 | 0 hallazgos | **ACEPTAR (código 0)** |
@@ -97,7 +95,7 @@ Evidencia: `test_catalog` 9/9 ([05](evidencia/05_test_catalog_team.txt)).
 **Antes de escribirla** se atacó la versión de la IA en vivo (`runserver --source ai`, token de ana, `POST /api/orders/` con `"price": "0.01"` y `"total": "0.02"`): el servidor **guardó 0.02** por dos teclados que valen **499.80** ([06](evidencia/06_ataques_ai_runserver.txt)). Luego se recargaron los datos con `seed_shop`.
 
 ```python
-items = parse_items(request.data.get("items"))      # solo (product_id, quantity); price/total se ignoran
+items = parse_items(request.data.get("items"))      # only (product_id, quantity); price/total are dropped
 with transaction.atomic():
     order = Order.objects.create(owner=request.user)
     total = Decimal("0.00")
