@@ -1,6 +1,7 @@
 """Catálogo escrito por la IA («abre el catálogo al público y agrega búsqueda»). Revísalo."""
 from decimal import Decimal, InvalidOperation
 
+from django.db.models import Q
 from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -22,14 +23,12 @@ class IsStaffOrReadOnly(permissions.BasePermission):
 
 
 def search_products(q):
+    """Búsqueda con el ORM (arreglo 2): `q` viaja como parámetro, nunca pegado al texto del SQL."""
     products = Product.objects.filter(is_active=True)
-    if not q:
-        return products.order_by("id")
-    sql = (
-        "SELECT * FROM shop_product WHERE is_active = 1 "
-        f"AND (name LIKE '%{q}%' OR description LIKE '%{q}%') ORDER BY id"
-    )
-    return list(Product.objects.raw(sql))
+    q = (q or "").strip()
+    if q:
+        products = products.filter(Q(name__icontains=q) | Q(description__icontains=q))
+    return products.order_by("id")
 
 
 class ProductListCreateView(APIView):
