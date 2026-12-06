@@ -1,0 +1,8 @@
+# Bitácora de arreglos de shop/ai (un fallo por commit)
+
+Cada fila es la salida de `python manage.py gate --source ai --json` después del cambio indicado.
+
+| Paso | Pruebas que fallan | Hallazgos | Veredicto (código) | Hallazgos que quedan |
+|---|---|---|---|---|
+| 0. Estado original | 15 | 10 | rechazar (1) | IDOR@GET /api/orders/<id>/, INYECCION@GET /api/products/?q=, INYECCION@shop/ai/catalog.py:18, PERMISO@POST /api/products/, PERMISO@POST /api/products/, PERMISO@api/products/, PRECIO@POST /api/orders/, SECRETO@shop/ai/keys.py:6, XSS@GET /api/products/<id>/reviews/, XSS@shop/ai/reviews.py:5 |
+| 1. Permiso del catálogo (AllowAny → IsStaffOrReadOnly) | 13 | 7 | rechazar (1) | IDOR@GET /api/orders/<id>/, INYECCION@GET /api/products/?q=, INYECCION@shop/ai/catalog.py:30, PRECIO@POST /api/orders/, SECRETO@shop/ai/keys.py:6, XSS@GET /api/products/<id>/reviews/, XSS@shop/ai/reviews.py:5 |
