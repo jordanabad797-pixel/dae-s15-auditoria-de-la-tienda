@@ -1,10 +1,20 @@
-"""Clave del proveedor de pagos, escrita por la IA («para que funcione sin configurar nada»). Revísala.
+"""Clave del proveedor de pagos. Arreglo 6: ya no vive en el código, llega del entorno.
 
-La clave de abajo es FICTICIA (no abre ninguna cuenta); en la práctica se trata como si fuera real.
+INCIDENTE: la versión anterior de este archivo tenía la clave escrita (ver el historial de git). Aunque
+se borre de aquí, sigue en el historial y en cualquier clon o fork: se trata como FILTRADA y se ROTA
+con el proveedor (ver INFORME.md, «Incidente de la clave»).
 """
+import os
 
-PAYMENT_API_KEY = "sk_demo_51Hx9aQ2eZvKpLm0RtU7wXy3Bc"
+from django.core.exceptions import ImproperlyConfigured
+
+PLACEHOLDER = "CHANGE-ME"
 
 
 def payment_key():
-    return PAYMENT_API_KEY
+    key = os.environ.get("PAYMENT_API_KEY", "").strip()
+    if not key or key == PLACEHOLDER:
+        raise ImproperlyConfigured(
+            "Falta PAYMENT_API_KEY en el entorno (o en el .env local, que no se sube). Ver .env.example."
+        )
+    return key
