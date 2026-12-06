@@ -10,6 +10,11 @@ Todo es ficticio y local: los datos, los usuarios y la «clave de pagos» no abr
 ningún ataque contra un sistema ajeno. La guía del laboratorio (con su rúbrica) está en el campus virtual;
 aquí está el código.
 
+> **Entrega del equipo (C24-4-B):** Abad Mejia Jordan Alonso · Chavez Campos Farid Jasir.
+> Compuerta `team` = **0 (aceptar)** y compuerta `ai` corregida = **0 (aceptar)**. El informe con la clasificación de
+> los seis fallos, la bitácora de arreglos, el incidente de la clave y la tabla de uso de IA está en
+> [`INFORME.md`](INFORME.md); la salida de cada comando, en [`evidencia/`](evidencia/).
+
 ## Puesta en marcha
 
 ```bash
