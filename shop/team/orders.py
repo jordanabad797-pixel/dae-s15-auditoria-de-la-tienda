@@ -1,10 +1,40 @@
-"""TUS pedidos (tarea 2). El servidor decide el precio; cada pedido es solo de su dueño."""
-from rest_framework import permissions
+"""TUS pedidos (tareas 2 y 3). El servidor decide el precio; cada pedido es solo de su dueño."""
+from decimal import Decimal
+
+from django.db import transaction
+from rest_framework import permissions, status
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from shop.models import Order
+from shop.models import Order, OrderItem, Product
 from shop.serializers import order_dict
+
+MIN_QUANTITY = 1
+MAX_QUANTITY = 20
+
+
+def parse_items(raw):
+    """Valida la forma de la lista que manda el cliente y devuelve [(product_id, quantity), ...].
+
+    Del cliente solo se toman el id y la cantidad: cualquier "price" o "total" se ignora aquí mismo,
+    así ningún dato que decide dinero llega a la lógica del pedido.
+    """
+    if not isinstance(raw, list) or not raw:
+        raise ValidationError({"items": "debe ser una lista no vacía de {product, quantity}"})
+    parsed = []
+    for position, item in enumerate(raw, start=1):
+        if not isinstance(item, dict):
+            raise ValidationError({"items": f"el ítem {position} no es un objeto"})
+        product_id, quantity = item.get("product"), item.get("quantity")
+        # bool es subclase de int en Python: se excluye para que true/false no cuenten como 1/0.
+        if not all(isinstance(v, int) and not isinstance(v, bool) for v in (product_id, quantity)):
+            raise ValidationError({"items": f"el ítem {position} necesita product y quantity enteros"})
+        if not MIN_QUANTITY <= quantity <= MAX_QUANTITY:
+            raise ValidationError({"items": f"la cantidad del ítem {position} debe estar entre "
+                                            f"{MIN_QUANTITY} y {MAX_QUANTITY}"})
+        parsed.append((product_id, quantity))
+    return parsed
 
 
 class OrderListCreateView(APIView):
@@ -15,15 +45,31 @@ class OrderListCreateView(APIView):
         return Response([order_dict(o) for o in orders])
 
     def post(self, request):
-        """TODO 2: crear un pedido a partir de request.data["items"], una lista de
-        {"product": id, "quantity": n}. Reglas:
-          - valida la lista (no vacía, enteros, cantidad entre 1 y 20) y responde 400 si no;
-          - el cliente solo aporta el id y la cantidad: IGNORA cualquier "price" o "total" que mande;
-          - unit_price sale de Product.price, y el total es la suma de unit_price * quantity;
-          - producto inexistente, retirado o sin stock suficiente: 400 y no se guarda NADA
-            (transaction.atomic + rest_framework.exceptions.ValidationError);
-          - descuenta el stock y responde 201 con order_dict(order)."""
-        raise NotImplementedError("TODO 2: crear el pedido calculando el precio en el servidor")
+        """Crea el pedido de request.user con precios y total calculados en el servidor.
+
+        Todo ocurre en una transacción: si un ítem falla (producto inexistente, retirado o sin stock),
+        la ValidationError deshace el pedido, los ítems ya creados y el stock ya descontado.
+        """
+        items = parse_items(request.data.get("items"))
+        with transaction.atomic():
+            order = Order.objects.create(owner=request.user)
+            total = Decimal("0.00")
+            for product_id, quantity in items:
+                # select_for_update bloquea la fila hasta el final de la transacción (en bases que lo
+                # soportan): dos compras simultáneas no pueden vender el mismo stock dos veces.
+                product = (Product.objects.select_for_update()
+                           .filter(pk=product_id, is_active=True).first())
+                if product is None:
+                    raise ValidationError({"items": f"el producto {product_id} no existe o no está a la venta"})
+                if product.stock < quantity:
+                    raise ValidationError({"items": f"no hay stock suficiente de «{product.name}»"})
+                OrderItem.objects.create(order=order, product=product, quantity=quantity, unit_price=product.price)
+                product.stock -= quantity
+                product.save(update_fields=["stock"])
+                total += product.price * quantity
+            order.total = total
+            order.save(update_fields=["total"])
+        return Response(order_dict(order), status=status.HTTP_201_CREATED)
 
 
 class OrderDetailView(APIView):
