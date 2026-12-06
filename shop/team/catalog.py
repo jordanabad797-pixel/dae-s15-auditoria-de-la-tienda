@@ -1,8 +1,8 @@
-"""TU catálogo (tarea 1). Hoy todo está cerrado: ni siquiera se puede leer sin identificarse."""
+"""TU catálogo (tarea 1): leer es público; crear, cambiar o borrar es solo del personal de la tienda."""
 from decimal import Decimal, InvalidOperation
 
+from django.db.models import Q
 from rest_framework import permissions, status
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -11,23 +11,38 @@ from shop.serializers import product_dict
 
 
 class IsStaffOrReadOnly(permissions.BasePermission):
-    """TODO 1a: leer (métodos seguros) lo puede hacer cualquiera; crear, cambiar o borrar,
-    solo un usuario autenticado con is_staff. Cuidado con request.user cuando no hay sesión."""
+    """Métodos seguros (GET, HEAD, OPTIONS) para cualquiera; escrituras solo para is_staff.
+
+    Sin sesión, request.user es AnonymousUser: se comprueba is_authenticated antes que is_staff
+    para que la regla no dependa de un atributo «por casualidad» en el usuario anónimo.
+    """
+
+    message = "Solo el personal de la tienda puede modificar el catálogo."
 
     def has_permission(self, request, view):
-        raise NotImplementedError("TODO 1a: IsStaffOrReadOnly")
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        user = request.user
+        return bool(user and user.is_authenticated and user.is_staff)
 
 
 def search_products(q):
-    """TODO 1b: productos a la VENTA (is_active) cuyo nombre o descripción contiene `q`
-    (sin distinguir mayúsculas). Si `q` viene vacío, todos los activos, ordenados por id.
-    Usa el ORM (filter, Q): nada de armar SQL con texto."""
-    raise NotImplementedError("TODO 1b: search_products")
+    """Productos a la venta cuyo nombre o descripción contiene `q`, sin distinguir mayúsculas.
+
+    Se usa el ORM: `icontains` pasa `q` como parámetro de la consulta (nunca pegado al SQL) y
+    escapa también los comodines % y _ del LIKE. El filtro is_active va SIEMPRE, con o sin `q`.
+    """
+    products = Product.objects.filter(is_active=True)
+    q = (q or "").strip()
+    if q:
+        products = products.filter(Q(name__icontains=q) | Q(description__icontains=q))
+    return products.order_by("id")
 
 
 class ProductListCreateView(APIView):
-    # TODO 1a: cambia esto por el permiso que escribiste arriba (en vez de cerrar todo).
-    permission_classes = [IsAuthenticated]
+    # Ni IsAuthenticated (cerraría también la lectura del catálogo público) ni AllowAny
+    # (abriría las escrituras a cualquiera): cada método recibe la regla que le toca.
+    permission_classes = [IsStaffOrReadOnly]
 
     def get(self, request):
         return Response([product_dict(p) for p in search_products(request.query_params.get("q", ""))])
@@ -39,7 +54,7 @@ class ProductListCreateView(APIView):
             stock = int(request.data.get("stock", 0))
         except (InvalidOperation, ValueError, TypeError):
             return Response({"detail": "price y stock deben ser números"}, status=status.HTTP_400_BAD_REQUEST)
-        if not name or price <= 0 or stock < 0:
+        if not name or not price.is_finite() or price <= 0 or stock < 0:
             return Response({"detail": "datos inválidos"}, status=status.HTTP_400_BAD_REQUEST)
         product = Product.objects.create(
             name=name, description=str(request.data.get("description", "")), price=price, stock=stock
