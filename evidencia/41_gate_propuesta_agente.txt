@@ -1,0 +1,20 @@
+$ python manage.py gate --source team
+
+Compuerta: código de team
+  pruebas     pasan  47   fallan   0
+  auditor     0 hallazgo(s), 0 de severidad ALTA
+  veredicto   ACEPTAR (código de salida 0)
+código de salida: 0
+
+$ python manage.py shell --source team -c "<búsquedas con comodines>"
+## Con la propuesta del agente (raw SQL parametrizado):
+
+q='_'          -> ['Teclado mecánico', 'Ratón inalámbrico', 'Monitor 24 pulgadas', 'Cámara web', "Auriculares O'Neil"]
+q='%'          -> ['Teclado mecánico', 'Ratón inalámbrico', 'Monitor 24 pulgadas', 'Cámara web', "Auriculares O'Neil"]
+q='mec_nico'   -> ['Teclado mecánico']
+
+## Con la versión del equipo (ORM, icontains escapa % y _):
+
+q='_'          -> []
+q='%'          -> ['Teclado mecánico']
+q='mec_nico'   -> []
