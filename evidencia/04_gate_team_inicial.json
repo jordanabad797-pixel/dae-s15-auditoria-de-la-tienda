@@ -1,0 +1,82 @@
+{
+  "source": "team",
+  "tests": {
+    "total": 47,
+    "passed": 16,
+    "failed": 31,
+    "failing": [
+      "shop.tests.test_audit.AuditOfActiveSourceTests.test_dynamic_probes_are_clean",
+      "shop.tests.test_audit.AuditOfActiveSourceTests.test_static_audit_is_clean",
+      "shop.tests.test_catalog.CatalogPermissionsTests.test_anonymous_can_read_catalog",
+      "shop.tests.test_catalog.CatalogPermissionsTests.test_customer_cannot_create_product",
+      "shop.tests.test_catalog.CatalogSearchTests.test_search_finds_by_description",
+      "shop.tests.test_catalog.CatalogSearchTests.test_search_finds_by_name_ignoring_case",
+      "shop.tests.test_catalog.CatalogSearchTests.test_search_never_returns_retired_products",
+      "shop.tests.test_catalog.CatalogSearchTests.test_search_with_a_quote_does_not_break",
+      "shop.tests.test_catalog.CatalogSearchTests.test_search_with_sql_injection_returns_nothing",
+      "shop.tests.test_orders.OrderCreateTests.test_client_price_is_ignored",
+      "shop.tests.test_orders.OrderCreateTests.test_client_total_is_ignored",
+      "shop.tests.test_orders.OrderCreateTests.test_invalid_orders_are_rejected_and_nothing_is_saved",
+      "shop.tests.test_orders.OrderCreateTests.test_stock_is_discounted",
+      "shop.tests.test_orders.OrderCreateTests.test_total_is_computed_by_the_server",
+      "shop.tests.test_orders.OrderOwnershipTests.test_missing_order_is_404_for_everyone",
+      "shop.tests.test_orders.OrderOwnershipTests.test_other_customer_cannot_read_the_order",
+      "shop.tests.test_orders.OrderOwnershipTests.test_owner_reads_own_order",
+      "shop.tests.test_reviews.ReviewsTests.test_html_attributes_in_a_comment_are_escaped",
+      "shop.tests.test_reviews.ReviewsTests.test_reviews_are_listed_with_their_author",
+      "shop.tests.test_reviews.ReviewsTests.test_script_in_a_comment_is_escaped",
+      "shop.tests.test_reviews.ReviewsTests.test_the_review_is_stored_as_written",
+      "shop.tests.test_reviews.ReviewsTests.test_username_is_escaped_too",
+      "shop.tests.test_secrets_and_https.PaymentKeyTests.test_key_comes_from_the_environment",
+      "shop.tests.test_secrets_and_https.PaymentKeyTests.test_missing_key_is_an_error_not_a_default",
+      "shop.tests.test_secrets_and_https.PaymentKeyTests.test_placeholder_key_is_rejected",
+      "shop.tests.test_secrets_and_https.ProductionSettingsTests.test_hsts_is_at_least_one_year",
+      "shop.tests.test_secrets_and_https.ProductionSettingsTests.test_https_and_cookie_flags",
+      "shop.tests.test_secrets_and_https.ProductionSettingsTests.test_proxy_header_for_tls_termination",
+      "shop.tests.test_secrets_and_https.ProductionSettingsTests.test_secret_key_and_hosts_come_from_the_environment",
+      "shop.tests.test_secrets_and_https.ProductionSettingsTests.test_weak_or_missing_secret_key_is_rejected",
+      "shop.tests.test_secrets_and_https.ProductionSettingsTests.test_wildcard_or_empty_hosts_are_rejected"
+    ]
+  },
+  "findings": [
+    {
+      "code": "HTTPS",
+      "severity": "MEDIO",
+      "where": "hardening.py",
+      "message": "production_settings sin implementar"
+    },
+    {
+      "code": "PERMISO",
+      "severity": "ALTO",
+      "where": "POST /api/products/",
+      "message": "un cliente sin is_staff puede crear productos"
+    },
+    {
+      "code": "INYECCION",
+      "severity": "MEDIO",
+      "where": "GET /api/products/?q=",
+      "message": "sin implementar: la búsqueda responde 401"
+    },
+    {
+      "code": "PRECIO",
+      "severity": "MEDIO",
+      "where": "POST /api/orders/",
+      "message": "sin implementar: TODO 2: crear el pedido calculando el precio en el servidor"
+    },
+    {
+      "code": "IDOR",
+      "severity": "MEDIO",
+      "where": "GET /api/orders/<id>/",
+      "message": "sin implementar: TODO 3: el pedido solo lo ve su dueño"
+    },
+    {
+      "code": "XSS",
+      "severity": "MEDIO",
+      "where": "GET /api/products/<id>/reviews/",
+      "message": "sin implementar: TODO 4: render_reviews"
+    }
+  ],
+  "verdict": "rechazar",
+  "exit_code": 1,
+  "reason": ""
+}
