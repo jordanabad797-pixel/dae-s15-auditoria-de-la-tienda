@@ -15,6 +15,8 @@ Toda la salida de los comandos está en [`evidencia/`](evidencia/), numerada en 
 
 ## 1. Arquitectura
 
+![Arquitectura de la tienda, las fuentes de código y los oráculos](docs/capturas/arquitectura.png)
+
 ```
  Cliente REST (curl / Invoke-RestMethod / navegador)
         │  Authorization: Bearer <JWT>        (sin cookie de sesión → el CSRF no aplica a la API)
@@ -303,6 +305,24 @@ La compuerta solo sabe lo que las 47 pruebas y las sondas preguntan (el ejemplo 
 3. **Los fallos más caros no se ven en el texto.** El precio del cliente y el IDOR no tienen ningún patrón que el auditor estático reconozca: solo los atrapan pruebas y sondas que se comportan como otro usuario, y las preguntas 2 y 3 al revisar el diff.
 4. **Un secreto que estuvo en el repositorio está filtrado.** Borrarlo no lo saca del historial: se rota con el proveedor, se configura el nuevo en el entorno y se revoca el viejo.
 5. **La compuerta en verde es necesaria pero no suficiente.** Demostramos un diff que la compuerta acepta y la revisión rechaza, y un falso positivo del auditor que la compuerta rechaza sin que el código esté mal: la decisión final la toma una persona con las cinco preguntas.
+
+## 10. Capturas del sistema en funcionamiento
+
+| | |
+|---|---|
+| Estructura del proyecto en VS Code | ![](docs/capturas/00_estructura_proyecto_vscode.png) |
+| XSS: antes (IA) y después (equipo), en el navegador | ![](docs/capturas/20_navegador_xss_antes_despues.png) |
+| Inyección: antes (IA) y después (equipo) | ![](docs/capturas/22_navegador_inyeccion_antes_despues.png) |
+| Catálogo público sin token (API navegable de DRF) | ![](docs/capturas/21_navegador_catalogo_publico.png) |
+| Búsqueda normal y pedidos sin token (401) | ![](docs/capturas/23_navegador_busqueda_y_401.png) |
+| Ataques en vivo contra la IA original | ![](docs/capturas/04_ataques_ai_antes.png) |
+| Los mismos ataques contra la IA corregida | ![](docs/capturas/16_ataques_ai_despues.png) |
+| Compuerta del equipo: ACEPTAR | ![](docs/capturas/09_gate_team_final.png) |
+| Bitácora de arreglos de la IA | ![](docs/capturas/14_bitacora_arreglos_ai.png) |
+| Compuerta de la IA corregida: ACEPTAR | ![](docs/capturas/15_gate_ai_final.png) |
+
+Todas las capturas están en [`docs/capturas/`](docs/capturas/). Las de terminal muestran la salida real de cada comando
+(la misma que está en `evidencia/`); las de navegador son las páginas reales servidas por `runserver`.
 
 ---
 
