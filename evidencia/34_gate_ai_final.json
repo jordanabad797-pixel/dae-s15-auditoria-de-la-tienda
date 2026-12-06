@@ -1,0 +1,13 @@
+{
+  "source": "ai",
+  "tests": {
+    "total": 47,
+    "passed": 47,
+    "failed": 0,
+    "failing": []
+  },
+  "findings": [],
+  "verdict": "aceptar",
+  "exit_code": 0,
+  "reason": ""
+}

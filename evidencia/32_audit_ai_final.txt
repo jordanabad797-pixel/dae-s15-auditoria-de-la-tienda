@@ -1,0 +1,4 @@
+
+Auditoría de la tienda — código de: ai
+
+0 hallazgo(s), 0 de severidad ALTA.
