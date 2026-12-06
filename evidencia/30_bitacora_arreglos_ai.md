@@ -9,3 +9,4 @@ Cada fila es la salida de `python manage.py gate --source ai --json` después de
 | 2. Búsqueda: SQL con f-string → ORM (Q + icontains) | 11 | 5 | rechazar (1) | IDOR@GET /api/orders/<id>/, PRECIO@POST /api/orders/, SECRETO@shop/ai/keys.py:6, XSS@GET /api/products/<id>/reviews/, XSS@shop/ai/reviews.py:5 |
 | 3. Pedido: precio y total del cliente → calculados en el servidor | 9 | 4 | rechazar (1) | IDOR@GET /api/orders/<id>/, SECRETO@shop/ai/keys.py:6, XSS@GET /api/products/<id>/reviews/, XSS@shop/ai/reviews.py:5 |
 | 4. Detalle del pedido: sin filtro de dueño (IDOR) → filtra owner, 404 | 8 | 3 | rechazar (1) | SECRETO@shop/ai/keys.py:6, XSS@GET /api/products/<id>/reviews/, XSS@shop/ai/reviews.py:5 |
+| 5. Reseñas: filtro safe sobre el comentario → autoescape | 4 | 1 | rechazar (1) | SECRETO@shop/ai/keys.py:6 |
