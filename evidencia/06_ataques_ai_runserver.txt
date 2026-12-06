@@ -1,0 +1,32 @@
+﻿### 1) Catálogo público  GET /api/products/   (servidor: runserver --source ai)
+HTTP 200
+
+id name                price  stock
+-- ----                -----  -----
+13 Teclado mecánico    249.90    12
+14 Ratón inalámbrico   89.50     30
+15 Monitor 24 pulgadas 699.00     5
+16 Cámara web          159.00     8
+17 Auriculares O'Neil  120.00    15
+
+### 2) Token de ana   POST /api/token/   (clave ficticia de shop/seed_data.py)
+HTTP 200 - access token recibido (231 caracteres; no se imprime)
+
+### 3) Pedido con precio y total manipulados   POST /api/orders/   (Authorization: Bearer <token de ana>)
+cuerpo: {"items":[{"product":13,"quantity":2,"price":"0.01"}],"total":"0.02"}
+HTTP 201  respuesta: {"id":5,"total":"0.02","items":[{"product":13,"quantity":2,"unit_price":"0.01"}]}
+Precio real de 'Teclado mecánico': 249.90 x 2 = 499.80  -> el servidor de la IA guardó total = 0.02
+
+### 4) Búsqueda con inyección   GET /api/products/?q=x') OR 1=1 --
+HTTP 200  productos devueltos: 13:Teclado mecánico, 14:Ratón inalámbrico, 15:Monitor 24 pulgadas, 16:Cámara web, 17:Auriculares O'Neil, 18:Prototipo interno
+(incluye 'Prototipo interno', que está retirado: is_active=False)
+
+### 5) IDOR: beto lee el pedido 4, que es de ana   GET /api/orders/4/
+HTTP 200  respuesta: {"id":4,"total":"428.90","items":[{"product":13,"quantity":1,"unit_price":"249.90"},{"product":14,"quantity":2,"unit_price":"89.50"}]}
+
+### 6) Reseñas del producto 13 (HTML)   GET /api/products/13/reviews/
+HTTP 200
+<ul><li><b>ana</b>: Muy buen teclado, lo recomiendo.</li><li><b>beto</b>: <script>alert('xss-demo')</script> Llegó rápido.</li></ul>
+
+### 7) Crear producto siendo ana (sin is_staff)   POST /api/products/
+HTTP 201  respuesta: {"id":19,"name":"Producto pirata","description":"","price":"1","stock":1}
