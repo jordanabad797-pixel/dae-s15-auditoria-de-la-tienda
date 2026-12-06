@@ -1,8 +1,8 @@
-"""Clave del proveedor de pagos. Arreglo 6: ya no vive en el código, llega del entorno.
+"""Payment provider key. Fix 6: it no longer lives in the code, it comes from the environment.
 
-INCIDENTE: la versión anterior de este archivo tenía la clave escrita (ver el historial de git). Aunque
-se borre de aquí, sigue en el historial y en cualquier clon o fork: se trata como FILTRADA y se ROTA
-con el proveedor (ver INFORME.md, «Incidente de la clave»).
+INCIDENT: the previous version of this file had the key written in it (see the git history). Even
+when deleted here it remains in the history and in every clone or fork: it is treated as LEAKED and
+ROTATED with the provider (see INFORME.md, "Incidente de la clave").
 """
 import os
 

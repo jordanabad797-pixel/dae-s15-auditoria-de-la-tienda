@@ -1,4 +1,4 @@
-"""TU manejo de secretos (tarea 5a). Un secreto no se escribe en el código: llega del entorno."""
+"""Team secret handling (task 5a). A secret is never written in the code: it comes from the environment."""
 import os
 
 from django.core.exceptions import ImproperlyConfigured
@@ -7,11 +7,11 @@ PLACEHOLDER = "CHANGE-ME"
 
 
 def payment_key():
-    """Clave del proveedor de pagos, leída de la variable de entorno PAYMENT_API_KEY.
+    """Payment provider key, read from the PAYMENT_API_KEY environment variable.
 
-    No hay valor por defecto: si falta, está vacía o sigue siendo el marcador de .env.example, se
-    falla con un error claro al usarla en vez de seguir con una clave equivocada. El mensaje nunca
-    incluye el valor recibido.
+    There is no default: if it is missing, empty or still the .env.example placeholder, it fails
+    with a clear error when used instead of carrying on with a wrong key. The message never
+    includes the received value.
     """
     key = os.environ.get("PAYMENT_API_KEY", "").strip()
     if not key or key == PLACEHOLDER:

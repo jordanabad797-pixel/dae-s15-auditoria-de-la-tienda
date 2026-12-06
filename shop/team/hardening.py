@@ -1,4 +1,4 @@
-"""TUS ajustes de producción (tarea 5b): HTTPS, cookies, hosts y clave."""
+"""Team production settings (task 5b): HTTPS, cookies, hosts and secret key."""
 from django.core.exceptions import ImproperlyConfigured
 
 MIN_SECRET_KEY_LENGTH = 32
@@ -23,15 +23,15 @@ def _allowed_hosts(env):
 
 
 def production_settings(env):
-    """Recibe el entorno (un dict) y devuelve los ajustes de producción que config/settings.py aplica."""
+    """Take the environment (a dict) and return the production settings that config/settings.py applies."""
     return {
-        "DEBUG": False,                                   # sin trazas ni variables internas en los errores
-        "SECRET_KEY": _secret_key(env),                   # firma de sesiones, tokens y CSRF
-        "ALLOWED_HOSTS": _allowed_hosts(env),             # frena el envenenamiento de la cabecera Host
-        "SECURE_SSL_REDIRECT": True,                      # todo HTTP se redirige a HTTPS
-        "SECURE_PROXY_SSL_HEADER": ("HTTP_X_FORWARDED_PROTO", "https"),  # el proxy termina el TLS
-        "SESSION_COOKIE_SECURE": True,                    # la cookie de sesión no viaja por HTTP
-        "CSRF_COOKIE_SECURE": True,                       # la cookie CSRF tampoco
-        "SECURE_HSTS_SECONDS": ONE_YEAR_IN_SECONDS,       # el navegador recuerda usar solo HTTPS
+        "DEBUG": False,                                   # no tracebacks or internal variables in errors
+        "SECRET_KEY": _secret_key(env),                   # signs sessions, tokens and CSRF
+        "ALLOWED_HOSTS": _allowed_hosts(env),             # stops Host header poisoning
+        "SECURE_SSL_REDIRECT": True,                      # every HTTP request is redirected to HTTPS
+        "SECURE_PROXY_SSL_HEADER": ("HTTP_X_FORWARDED_PROTO", "https"),  # the proxy terminates TLS
+        "SESSION_COOKIE_SECURE": True,                    # the session cookie never travels over HTTP
+        "CSRF_COOKIE_SECURE": True,                       # neither does the CSRF cookie
+        "SECURE_HSTS_SECONDS": ONE_YEAR_IN_SECONDS,       # the browser remembers to use HTTPS only
         "SECURE_CONTENT_TYPE_NOSNIFF": True,              # X-Content-Type-Options: nosniff
     }

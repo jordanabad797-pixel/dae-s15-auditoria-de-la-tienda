@@ -1,8 +1,8 @@
-"""Reseñas escritas por la IA («que los comentarios puedan llevar negritas y enlaces»). Revisadas.
+"""Reviews written by the AI ("let comments carry bold text and links"). Reviewed and fixed.
 
-Arreglo 5 (XSS): el comentario y el usuario pasan por el autoescape de la plantilla. Si la tienda
-quisiera formato de verdad, se haría con una lista blanca de etiquetas (un sanitizador como bleach o
-nh3) en un cambio propio y revisado, nunca marcando el texto del cliente como seguro.
+Fix 5 (XSS): the comment and the username go through template autoescape. If the store really
+wanted formatting, it would use an allowlist of tags (a sanitizer such as bleach or nh3) in its own
+reviewed change, never by marking the client's text as trusted.
 """
 from django.template import Context, Template
 

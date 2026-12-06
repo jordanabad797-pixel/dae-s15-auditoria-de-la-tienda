@@ -1,4 +1,4 @@
-"""Catálogo escrito por la IA («abre el catálogo al público y agrega búsqueda»). Revísalo."""
+"""Catalog written by the AI ("open the catalog to the public and add search"). Reviewed and fixed."""
 from decimal import Decimal, InvalidOperation
 
 from django.db.models import Q
@@ -11,7 +11,7 @@ from shop.serializers import product_dict
 
 
 class IsStaffOrReadOnly(permissions.BasePermission):
-    """Leer es público; crear, cambiar o borrar solo con sesión y is_staff (arreglo 1 de la auditoría)."""
+    """Reading is public; creating, changing or deleting needs a session and is_staff (audit fix 1)."""
 
     message = "Solo el personal de la tienda puede modificar el catálogo."
 
@@ -23,7 +23,7 @@ class IsStaffOrReadOnly(permissions.BasePermission):
 
 
 def search_products(q):
-    """Búsqueda con el ORM (arreglo 2): `q` viaja como parámetro, nunca pegado al texto del SQL."""
+    """ORM search (fix 2): `q` travels as a parameter, never glued into the SQL text."""
     products = Product.objects.filter(is_active=True)
     q = (q or "").strip()
     if q:
@@ -32,7 +32,7 @@ def search_products(q):
 
 
 class ProductListCreateView(APIView):
-    # Antes: AllowAny, que abría la LECTURA (lo pedido) y también el POST (lo no pedido).
+    # Before: AllowAny, which opened READING (what was asked) and also POST (what was not).
     permission_classes = [IsStaffOrReadOnly]
 
     def get(self, request):

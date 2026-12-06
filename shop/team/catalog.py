@@ -1,4 +1,4 @@
-"""TU catálogo (tarea 1): leer es público; crear, cambiar o borrar es solo del personal de la tienda."""
+"""Team catalog (task 1): reading is public; creating, changing or deleting is for store staff only."""
 from decimal import Decimal, InvalidOperation
 
 from django.db.models import Q
@@ -11,10 +11,10 @@ from shop.serializers import product_dict
 
 
 class IsStaffOrReadOnly(permissions.BasePermission):
-    """Métodos seguros (GET, HEAD, OPTIONS) para cualquiera; escrituras solo para is_staff.
+    """Safe methods (GET, HEAD, OPTIONS) for anyone; writes only for is_staff.
 
-    Sin sesión, request.user es AnonymousUser: se comprueba is_authenticated antes que is_staff
-    para que la regla no dependa de un atributo «por casualidad» en el usuario anónimo.
+    Without a session request.user is AnonymousUser: is_authenticated is checked before is_staff
+    so the rule never depends on an attribute the anonymous user happens to have.
     """
 
     message = "Solo el personal de la tienda puede modificar el catálogo."
@@ -27,10 +27,10 @@ class IsStaffOrReadOnly(permissions.BasePermission):
 
 
 def search_products(q):
-    """Productos a la venta cuyo nombre o descripción contiene `q`, sin distinguir mayúsculas.
+    """Products on sale whose name or description contains `q`, case-insensitive.
 
-    Se usa el ORM: `icontains` pasa `q` como parámetro de la consulta (nunca pegado al SQL) y
-    escapa también los comodines % y _ del LIKE. El filtro is_active va SIEMPRE, con o sin `q`.
+    Uses the ORM: `icontains` sends `q` as a query parameter (never glued into the SQL) and also
+    escapes the LIKE wildcards % and _. The is_active filter ALWAYS applies, with or without `q`.
     """
     products = Product.objects.filter(is_active=True)
     q = (q or "").strip()
@@ -40,8 +40,8 @@ def search_products(q):
 
 
 class ProductListCreateView(APIView):
-    # Ni IsAuthenticated (cerraría también la lectura del catálogo público) ni AllowAny
-    # (abriría las escrituras a cualquiera): cada método recibe la regla que le toca.
+    # Neither IsAuthenticated (it would also close reading the public catalog) nor AllowAny
+    # (it would open writes to anyone): each method gets the rule it needs.
     permission_classes = [IsStaffOrReadOnly]
 
     def get(self, request):

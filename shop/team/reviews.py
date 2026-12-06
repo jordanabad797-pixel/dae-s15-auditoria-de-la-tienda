@@ -1,14 +1,14 @@
-"""TUS reseñas (tarea 4). El comentario lo escribe cualquiera: es dato no confiable."""
+"""Team reviews (task 4). Anyone writes the comment: it is untrusted data."""
 from django.template import Context, Template
 
-# El autoescape de las plantillas de Django está activo: {{ }} convierte < > & " ' en entidades HTML.
-# Se escapan el comentario Y el nombre de usuario (los dos los elige el cliente): no se marca nada
-# como «seguro» ni se apaga el autoescape.
+# Django template autoescape is on: {{ }} turns < > & " ' into HTML entities.
+# Both the comment AND the username are escaped (the client chooses both): nothing is marked
+# as trusted and autoescape is never turned off.
 _TEMPLATE = Template(
     "<ul>{% for r in reviews %}<li><b>{{ r.user.username }}</b>: {{ r.comment }}</li>{% endfor %}</ul>"
 )
 
 
 def render_reviews(reviews):
-    """HTML de la lista de reseñas. El comentario se guardó tal cual; se escapa aquí, al mostrarlo."""
+    """HTML for the review list. The comment was stored as written; it is escaped here, on output."""
     return _TEMPLATE.render(Context({"reviews": reviews}))

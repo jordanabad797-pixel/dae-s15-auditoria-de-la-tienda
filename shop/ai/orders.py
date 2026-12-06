@@ -1,4 +1,4 @@
-"""Pedidos escritos por la IA («el cliente manda los ítems y el total para ahorrar consultas»). Revísalos."""
+"""Orders written by the AI ("the client sends the items and the total to save queries"). Reviewed and fixed."""
 from decimal import Decimal
 
 from django.db import transaction
@@ -20,7 +20,7 @@ class OrderListCreateView(APIView):
         return Response([order_dict(o) for o in orders])
 
     def post(self, request):
-        """Arreglo 3: del cliente solo se toman product y quantity; precio y total los decide el servidor."""
+        """Fix 3: only product and quantity come from the client; the server decides price and total."""
         raw = request.data.get("items")
         if not isinstance(raw, list) or not raw:
             raise ValidationError({"items": "debe ser una lista no vacía"})
@@ -39,12 +39,12 @@ class OrderListCreateView(APIView):
                     raise ValidationError({"items": "producto inexistente"})
                 if product.stock < quantity:
                     raise ValidationError({"items": f"sin stock suficiente de «{product.name}»"})
-                # Antes: Decimal(item.get("price", product.price)) -> el cliente fijaba el precio.
+                # Before: Decimal(item.get("price", product.price)) -> the client set the price.
                 OrderItem.objects.create(order=order, product=product, quantity=quantity, unit_price=product.price)
                 product.stock -= quantity
                 product.save(update_fields=["stock"])
                 total += product.price * quantity
-            # Antes: Decimal(request.data.get("total", computed)) -> el cliente fijaba el total.
+            # Before: Decimal(request.data.get("total", computed)) -> the client set the total.
             order.total = total
             order.save(update_fields=["total"])
         return Response(order_dict(order), status=status.HTTP_201_CREATED)
@@ -54,6 +54,6 @@ class OrderDetailView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request, pk):
-        # Arreglo 4 (IDOR): el dueño va DENTRO de la consulta; ajeno e inexistente dan el mismo 404.
+        # Fix 4 (IDOR): the owner goes INSIDE the query; foreign and missing orders give the same 404.
         order = get_object_or_404(Order.objects.prefetch_related("items"), pk=pk, owner=request.user)
         return Response(order_dict(order))

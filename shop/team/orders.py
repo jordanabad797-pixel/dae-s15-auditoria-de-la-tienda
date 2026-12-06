@@ -1,4 +1,4 @@
-"""TUS pedidos (tareas 2 y 3). El servidor decide el precio; cada pedido es solo de su dueño."""
+"""Team orders (tasks 2 and 3). The server decides the price; each order belongs only to its owner."""
 from decimal import Decimal
 
 from django.db import transaction
@@ -16,10 +16,10 @@ MAX_QUANTITY = 20
 
 
 def parse_items(raw):
-    """Valida la forma de la lista que manda el cliente y devuelve [(product_id, quantity), ...].
+    """Validate the shape of the list sent by the client and return [(product_id, quantity), ...].
 
-    Del cliente solo se toman el id y la cantidad: cualquier "price" o "total" se ignora aquí mismo,
-    así ningún dato que decide dinero llega a la lógica del pedido.
+    Only the id and the quantity are taken from the client: any "price" or "total" is dropped right here,
+    so no client value that decides money ever reaches the order logic.
     """
     if not isinstance(raw, list) or not raw:
         raise ValidationError({"items": "debe ser una lista no vacía de {product, quantity}"})
@@ -28,7 +28,7 @@ def parse_items(raw):
         if not isinstance(item, dict):
             raise ValidationError({"items": f"el ítem {position} no es un objeto"})
         product_id, quantity = item.get("product"), item.get("quantity")
-        # bool es subclase de int en Python: se excluye para que true/false no cuenten como 1/0.
+        # bool is a subclass of int in Python: it is excluded so true/false do not count as 1/0.
         if not all(isinstance(v, int) and not isinstance(v, bool) for v in (product_id, quantity)):
             raise ValidationError({"items": f"el ítem {position} necesita product y quantity enteros"})
         if not MIN_QUANTITY <= quantity <= MAX_QUANTITY:
@@ -46,18 +46,18 @@ class OrderListCreateView(APIView):
         return Response([order_dict(o) for o in orders])
 
     def post(self, request):
-        """Crea el pedido de request.user con precios y total calculados en el servidor.
+        """Create request.user's order with prices and total computed on the server.
 
-        Todo ocurre en una transacción: si un ítem falla (producto inexistente, retirado o sin stock),
-        la ValidationError deshace el pedido, los ítems ya creados y el stock ya descontado.
+        Everything runs in one transaction: if an item fails (missing, retired or out-of-stock product),
+        the ValidationError rolls back the order, the items already created and the stock already taken.
         """
         items = parse_items(request.data.get("items"))
         with transaction.atomic():
             order = Order.objects.create(owner=request.user)
             total = Decimal("0.00")
             for product_id, quantity in items:
-                # select_for_update bloquea la fila hasta el final de la transacción (en bases que lo
-                # soportan): dos compras simultáneas no pueden vender el mismo stock dos veces.
+                # select_for_update locks the row until the transaction ends (on databases that support
+                # it): two concurrent purchases cannot sell the same stock twice.
                 product = (Product.objects.select_for_update()
                            .filter(pk=product_id, is_active=True).first())
                 if product is None:
@@ -77,10 +77,10 @@ class OrderDetailView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request, pk):
-        """El pedido `pk` solo si es de request.user.
+        """Order `pk` only if it belongs to request.user.
 
-        El filtro por dueño va DENTRO de la consulta: un pedido ajeno y uno inexistente dan el mismo
-        404, así quien prueba números no puede saber qué pedidos existen (un 403 se lo confirmaría).
+        The owner filter goes INSIDE the query: someone else's order and a missing one give the same
+        404, so whoever tries numbers cannot learn which orders exist (a 403 would confirm it).
         """
         order = (Order.objects.filter(pk=pk, owner=request.user)
                  .prefetch_related("items").first())
